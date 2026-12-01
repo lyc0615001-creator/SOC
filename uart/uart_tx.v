@@ -32,8 +32,8 @@ module uart_tx(
         output      reg tx_busy
     );
 
-    localparam T_LAST = 15;
-    localparam DATA_WIDTH_LAST = 7;
+    localparam T_LAST = 4'd15;
+    localparam DATA_WIDTH_LAST = 3'd7;
     localparam IDLE = 2'b00;
     localparam START = 2'b01;
     localparam DATA = 2'b10;

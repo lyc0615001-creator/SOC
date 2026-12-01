@@ -84,6 +84,16 @@ module npu_mmio (
     // 定义状态
     wire mimo_write;
     wire mimo_read;
+    
+    //定义事件
+    wire wr_ctrl;
+    wire wr_status;
+    wire wr_legacy_a;
+    wire wr_packed_a;
+    wire wr_legacy_b;
+    wire wr_packed_b;
+
+    wire re_c;
 
     assign mimo_write = npu_we && (npu_wstrb == 4'b1111) && npu_request;
     assign mimo_read  = npu_re &&  npu_request;
@@ -100,15 +110,6 @@ module npu_mmio (
 
     assign npu_irq = pending && irq_en;
 
-    //定义事件
-    wire wr_ctrl;
-    wire wr_status;
-    wire wr_legacy_a;
-    wire wr_packed_a;
-    wire wr_legacy_b;
-    wire wr_packed_b;
-
-    wire re_c;
 
     assign wr_ctrl     = mimo_write && (npu_addr[11:0] == CTRL);
     assign wr_status   = mimo_write && (npu_addr[11:0] == STATUS);

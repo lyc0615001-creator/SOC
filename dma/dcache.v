@@ -72,6 +72,9 @@ module dcache (
     wire [21:0] pri_req_tag;
     wire [5:0]  pri_req_index;
 
+    reg [1:0] fill_word;
+    wire [31:0] fill_line_base;
+
     assign req_tag   = req_addr_reg[31:10];
     assign req_index = req_addr_reg[9:4];
     assign req_word  = req_addr_reg[3:2];
@@ -95,9 +98,6 @@ module dcache (
 
     assign cacheable = cache_region && word_aligned && legal_op;
     assign bypass_access = (state == IDLE) && s_request && !cacheable; // ****
-
-    reg [1:0] fill_word;
-    wire [31:0] fill_line_base;
 
     assign fill_line_base = {req_addr_reg[31:4], 4'b0000};
 
@@ -146,6 +146,9 @@ module dcache (
     always @(posedge clk) begin
         if (rst_n && state == FILL_WAIT && m_valid)
             data_mem[save_index] <= m_rdata;
+        if (rst_n && state == FILL_WAIT && m_valid && reach_top) begin
+            tag_mem[req_index]   <= req_tag;
+        end
     end
 
     // 接收请求时启动同步读，下一拍 LOOKUP 使用结果
@@ -237,7 +240,6 @@ module dcache (
                         end
 
                         if (reach_top) begin
-                            tag_mem[req_index]   <= req_tag;
                             valid_mem[req_index] <= 1'b1;
                             
                             fill_word <= 2'b00;

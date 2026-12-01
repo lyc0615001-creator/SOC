@@ -61,6 +61,8 @@ module cp0(
             cause <= 32'd0;
             epc <= 32'd0;
             status <= 32'd1;
+            count  <= 32'd0;
+            compare <= 32'd0;
         end else begin
             if (cpu_en) begin
                 if (interrupt_accept) begin

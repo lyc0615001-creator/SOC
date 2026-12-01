@@ -133,7 +133,6 @@ module main_decode (
     output [12:0] sign,
     output [2:0] aluop
 );
-    wire [2:0] aluop;
     wire [15:0] signs;
 
     assign signs = (op_code == 6'b000000) ? 16'b10_0100_000_0000_111 : // R-Type

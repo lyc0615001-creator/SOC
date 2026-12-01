@@ -70,7 +70,7 @@ module tiling_controller(
     assign compute_start = state == COMPUTE_START;
     assign clear_acc = (state == COMPUTE_START) && tile_k == 1'b0;
 
-    assign store_result = (tile_k == 1);
+    assign store_result = (tile_k == K_CHECK);
 
     // 定义事件
 

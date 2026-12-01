@@ -42,7 +42,6 @@ module Datapath (
 
     // M阶段变量
     wire [4:0] RF_address3M;
-    wire [31:0] early_resultM;
 
     // W阶段变量
     wire RF_data_srcW;
@@ -56,7 +55,7 @@ module Datapath (
     wire [31:0] ForwardValueM, ForwardValueW;
 
     // Valid_pipeline 变量
-    wire validD, validE, validM;
+    wire validD, validE;
     wire [3:0] valid_signs;
     wire rf_write_enW;
 
@@ -322,7 +321,6 @@ module Datapath (
         .validE(validE),
         .validM(validM),
         .validW(validW),
-        .branchE(branchE),
         .eretD(eretD),
         .eret_selE(eret_selE),
         .cp0_write_fireE(cp0_write_fireE),

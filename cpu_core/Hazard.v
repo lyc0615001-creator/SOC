@@ -27,7 +27,7 @@ module Hazard(
         input [4:0] RF_address3E, RF_address3M, RF_address3W,
         input reg_write_enE, reg_write_enM, reg_write_enW,
         input [1:0] reg_data_muxE, reg_data_muxM,
-        input branch_selE, jump_selE, branchE, jr_selE, eretD,
+        input branch_selE, jump_selE, jr_selE, eretD,
         input eret_selE, cp0_write_fireE,
         input validD, validE, validM, validW,
         output [1:0] forwardAE, forwardBE,

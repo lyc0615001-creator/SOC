@@ -52,10 +52,10 @@ module scratchpad_a(
     always @(posedge clk) begin
         if (wr_en) begin
             case (bank)
-                2'b00: bank0[index] = wr_data; 
-                2'b01: bank1[index] = wr_data; 
-                2'b10: bank2[index] = wr_data; 
-                2'b11: bank3[index] = wr_data; 
+                2'b00: bank0[index] <= wr_data; 
+                2'b01: bank1[index] <= wr_data; 
+                2'b10: bank2[index] <= wr_data; 
+                2'b11: bank3[index] <= wr_data; 
                 default: ;
             endcase
         end
