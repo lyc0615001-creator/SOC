@@ -16,12 +16,12 @@ module MIPS (
     wire reg_write_enW, alu_src_muxE;
     wire [1:0] reg_dst_muxE;
     wire [1:0] reg_data_muxE, reg_data_muxM, reg_data_muxW;
-    wire branchD, jumpD;
+    wire branchE, jumpE;
     wire used_rsD, used_rtD;
-    wire imm_zero_extD, branch_neD;
+    wire imm_zero_extD, branch_neE;
     wire [3:0] alu_controlE;
     wire validM, mem_write_enM, mem_read_enM, hold_de, hold_em, hold_fd;
-    wire jrD, cp0_write_enE, eretD;
+    wire jrE, cp0_write_enE, eretD, eretE;
     wire bubble_e, bubble_w;
 
     Datapath u_Datapath(
@@ -39,16 +39,17 @@ module MIPS (
         .reg_data_muxM(reg_data_muxM),
         .reg_data_muxW(reg_data_muxW),
         .reg_dst_muxE(reg_dst_muxE),
-        .branchD(branchD),
-        .jumpD(jumpD),
+        .branchE(branchE),
+        .jumpE(jumpE),
         .used_rsD(used_rsD),
         .used_rtD(used_rtD),
         .imm_zero_extD(imm_zero_extD),
-        .branch_neD(branch_neD),
+        .branch_neE(branch_neE),
         .alu_controlE(alu_controlE),
-        .jrD(jrD),
+        .jrE(jrE),
         .cp0_write_enE(cp0_write_enE),
         .eretD(eretD),
+        .eretE(eretE),
         .bus_wait(bus_wait),
         // out
         .pc_oF(pc_oF),
@@ -91,16 +92,17 @@ module MIPS (
         .reg_data_muxW(reg_data_muxW), 
         .mem_write_enM(mem_write_enM),
         .mem_read_enM(mem_read_enM),
-        .branchD(branchD), 
-        .jumpD(jumpD),
+        .branchE(branchE), 
+        .jumpE(jumpE),
         .used_rsD(used_rsD),
         .used_rtD(used_rtD),
         .imm_zero_extD(imm_zero_extD),
-        .branch_neD(branch_neD),
+        .branch_neE(branch_neE),
         .alu_controlE(alu_controlE),
-        .jrD(jrD),
+        .jrE(jrE),
         .cp0_write_enE(cp0_write_enE),
-        .eretD(eretD)
+        .eretD(eretD),
+        .eretE(eretE)
     );
     
 endmodule

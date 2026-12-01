@@ -8,11 +8,11 @@ module Datapath (
     input reg_write_enW, alu_src_muxE,
     input [1:0] reg_dst_muxE,
     input [1:0] reg_data_muxE, reg_data_muxM, reg_data_muxW,
-    input branchD, jumpD,
+    input branchE, jumpE,
     input used_rsD, used_rtD,
-    input imm_zero_extD, branch_neD,
+    input imm_zero_extD, branch_neE,
     input [3:0] alu_controlE,
-    input jrD, cp0_write_enE, eretD,
+    input jrE, cp0_write_enE, eretD, eretE,
     input bus_wait,
     output [31:0] pc_oF, early_resultM, DM_data_iM,
     output hold_de, hold_em, hold_fd, validM,
@@ -24,18 +24,19 @@ module Datapath (
     wire [31:0] pc_plus4F;
     
     // D阶段变量
-    wire zeroD, branch_selD, jump_selD, jr_selD;
     wire [4:0] rsD, rtD, rdD, shamtD;
     wire [15:0] lw_offsetD;
-    wire [31:0] pc_plus4D, pc_branchD, pc_jumpD, pc_iD, pc_jrD;
+    wire [31:0] pc_plus4D, pc_branchD, pc_jumpD;
     wire [31:0] imm_extD, imm_ext_sl2D, jump_sl2D;
     wire [31:0] RF_data_o1D, RF_data_o2D;
 
     // E阶段变量
+    wire zeroE, branch_selE, jump_selE, jr_selE, eret_selE;
+    wire [31:0] pc_branchE, pc_jumpE, pc_jrE, pc_iE;
     wire [4:0] RF_address3E, rsE, rtE, rdE, shamtE;
     wire [31:0] imm_extE, pc_plus4E;
     wire [31:0] DM_data_iE, alu_src_i2E, alu_resultE;
-    wire [31:0] RF_data_o1_mux4E, RF_data_o2_mux4E;
+    wire [31:0] RF_data_o1E, RF_data_o2E;
     wire [31:0] cp0_rdataE, early_resultE;
     wire cp0_weE;
 
@@ -51,10 +52,8 @@ module Datapath (
     wire [31:0] RF_data_iW;
 
     // HAZARD 变量
-    wire [1:0] forwardAD, forwardBD;
-    wire [31:0] RF_data_o1_mux4D, RF_data_o2_mux4D;
-    wire redirectD;
-    wire [31:0] ForwardValueE, ForwardValueM, ForwardValueW;
+    wire redirectE;
+    wire [31:0] ForwardValueM, ForwardValueW;
 
     // Valid_pipeline 变量
     wire validD, validE, validM;
@@ -67,11 +66,10 @@ module Datapath (
 
     // 中断处理变量
     wire status_ie, status_exl;
-    wire interrupt_acceptD, eret_selD;
-    wire eret_fireD;
+    wire interrupt_acceptD, eret_fireE;
     wire cp0_write_fireE;
-    wire [2:0] pc_src_selD;
-    wire [31:0] pc_eretD;
+    wire [2:0] pc_src_selE;
+    wire [31:0] pc_eretE;
     wire [31:0] cp0_status;
 
     // 流水线暂停变量
@@ -90,10 +88,10 @@ module Datapath (
     assign status_ie = cp0_status[0];
     assign status_exl = cp0_status[1];
     assign cp0_write_fireE = validE && cp0_write_enE;
-    assign interrupt_acceptD = irq && status_ie && !status_exl && validD && !cp0_write_fireE && !hold_front;
+    assign interrupt_acceptD = irq && status_ie && !status_exl && validD && !cp0_write_fireE && !redirectE && !hold_front;
     
-    assign eret_fireD = cpu_en && validD && eretD && !hold_front && !interrupt_acceptD; 
-    assign eret_selD = eret_fireD;
+    assign eret_fireE = cpu_en && validE && eretE && !hold_front; 
+    assign eret_selE = eret_fireE;
 
     // ** v 4.82 关键bug修复
     // 解决lw W-E阶段数据前递（L1-L2-A三条指令）时，L2处于M阶段产生总线访问暂停，释放后不满足前递条件的问题
@@ -108,34 +106,34 @@ module Datapath (
         .bus_wait(bus_wait),
         .forwardAE(forwardAE),
         .forwardBE(forwardBE),
-        .RF_data_o1_mux4D(RF_data_o1_mux4D),
-        .RF_data_o2_mux4D(RF_data_o2_mux4D),
+        .RF_data_o1D(RF_data_o1D),
+        .RF_data_o2D(RF_data_o2D),
         .RF_data_iW(ForwardValueW),
 
-        .RF_data_o1_mux4E(RF_data_o1_mux4E),
-        .RF_data_o2_mux4E(RF_data_o2_mux4E)
+        .RF_data_o1E(RF_data_o1E),
+        .RF_data_o2E(RF_data_o2E)
     );
 
-    // pc_src_selD
+    // pc_src_selE
     pc_src u_pc_src(
-        .branch_sel(branch_selD),
-        .jump_sel(jump_selD),
-        .jr_sel(jr_selD),
-        .eret(eret_selD),
+        .branch_sel(branch_selE),
+        .jump_sel(jump_selE),
+        .jr_sel(jr_selE),
+        .eret(eret_selE),
         .interrupt_accept(interrupt_acceptD),
-        .pc_src_sel(pc_src_selD)
+        .pc_src_sel(pc_src_selE)
     );
 
-    // pc_iD
-    mux6 #(.WIDTH(32)) u_mux6_pc_iD (
+    // pc_iE
+    mux6 #(.WIDTH(32)) u_mux6_pc_iE (
         .data_i1(32'h0180),  // exception_target
-        .data_i2(pc_eretD), 
-        .data_i3(pc_jrD), 
-        .data_i4(pc_jumpD), 
-        .data_i5(pc_branchD), 
+        .data_i2(pc_eretE), 
+        .data_i3(pc_jrE), 
+        .data_i4(pc_jumpE), 
+        .data_i5(pc_branchE), 
         .data_i6(pc_plus4F), 
-        .sel(pc_src_selD), 
-        .data_o(pc_iD)
+        .sel(pc_src_selE), 
+        .data_o(pc_iE)
     );
 
 
@@ -143,7 +141,7 @@ module Datapath (
     // =========指令执行模块===========
 
     // pc 一级延迟
-    pc u_pc(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_pc), .pc_i(pc_iD), .pc_o(pc_oF));
+    pc u_pc(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_pc), .pc_i(pc_iE), .pc_o(pc_oF));
     
     adder u_adder_plus4(
         .add_i1(pc_oF), 
@@ -170,9 +168,7 @@ module Datapath (
 
 
     // D -> E 流水线触发器
-    // 延迟变量 RF_data_o1_mux4D RF_data_o2_mux4D imm_extD rsD rtD rdD pc_plus4D shamtD
-    // flopenrc #(32) u_flopenrc_RF_data_o1_mux4E(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(RF_data_o1_mux4D), .dout(RF_data_o1_mux4E));
-    // flopenrc #(32) u_flopenrc_RF_data_o2_mux4E(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(RF_data_o2_mux4D), .dout(RF_data_o2_mux4E));
+    // 延迟变量 imm_extD rsD rtD rdD pc_plus4D shamtD
     flopenrc #(32) u_flopenrc_sign_extE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(imm_extD), .dout(imm_extE));
 
     flopenrc #(5) u_flopenrc_rsE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(rsD), .dout(rsE));
@@ -181,6 +177,11 @@ module Datapath (
     flopenrc #(5) u_flopenrc_shamtE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(shamtD), .dout(shamtE));
 
     flopenrc #(32) u_flopenrc_pc_plus4E(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(pc_plus4D), .dout(pc_plus4E));
+
+    // 跳转指令
+    flopenrc #(32) u_flopenrc_pc_branchE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(pc_branchD), .dout(pc_branchE));
+    flopenrc #(32) u_flopenrc_pc_jumpE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(pc_jumpD), .dout(pc_jumpE));
+    
 
     // E -> M 流水线触发器  
     // 延迟变量  DM_data_iE RF_address3E early_resultE
@@ -207,6 +208,7 @@ module Datapath (
         .alu_data_i1(alu_src_i1E),
         .alu_data_i2(alu_src_i2E),
         .shamt(shamtE),
+        .zero(zeroE),
         .alu_data_o(alu_resultE)
     );
     
@@ -251,8 +253,7 @@ module Datapath (
     );
 
     // ====beq & bne====
-    assign zeroD = (RF_data_o1_mux4D == RF_data_o2_mux4D);
-    assign branch_selD = validD && !hold_pc && branchD && (zeroD ^ branch_neD);
+    assign branch_selE = validE && !hold_de && branchE && (zeroE ^ branch_neE);
 
 
     sl2 u_sl2_branch(
@@ -274,11 +275,11 @@ module Datapath (
     );
 
     assign pc_jumpD = {pc_plus4D[31:28], jump_sl2D[27:0]};
-    assign jump_selD = validD && !hold_pc && jumpD;
+    assign jump_selE = validE && !hold_de && jumpE;
 
     // ====jr====
-    assign pc_jrD = RF_data_o1_mux4D;
-    assign jr_selD = validD && !hold_pc && jrD;  // 未暂停时允许 jr 跳转
+    assign pc_jrE = alu_src_i1E;
+    assign jr_selE = validE && !hold_de && jrE;  // 未暂停时允许 jr 跳转
 
     // ====mfc0 mtc0====
     assign cp0_weE = cp0_write_fireE && !hold_em; // 暂停条件下不写cp0
@@ -288,9 +289,9 @@ module Datapath (
         .rst(rst),
         .cpu_en(cpu_en),
         .interrupt_accept(interrupt_acceptD),
-        .eret(eret_fireD),
+        .eret(eret_fireE),
         .epc_i(pc_oD),
-        .epc_o(pc_eretD),
+        .epc_o(pc_eretE),
         .cp0_status(cp0_status),
         .cp0_we(cp0_weE),
         .cp0_addr(rdE),
@@ -314,50 +315,22 @@ module Datapath (
         .reg_write_enW(reg_write_enW), 
         .reg_data_muxE(reg_data_muxE),
         .reg_data_muxM(reg_data_muxM),
-        .reg_data_muxW(reg_data_muxW),
-        .branch_selD(branch_selD),
-        .jump_selD(jump_selD),
-        .jr_selD(jr_selD),
+        .branch_selE(branch_selE),
+        .jump_selE(jump_selE),
+        .jr_selE(jr_selE),
         .validD(validD),
         .validE(validE),
         .validM(validM),
         .validW(validW),
-        .branchD(branchD),
-        .jrD(jrD),
+        .branchE(branchE),
         .eretD(eretD),
-        .eret_fireD(eret_fireD),
+        .eret_selE(eret_selE),
         .cp0_write_fireE(cp0_write_fireE),
         // out
-        .forwardAD(forwardAD), 
-        .forwardBD(forwardBD),
         .forwardAE(forwardAE),
         .forwardBE(forwardBE),
         .stall(stall), 
-        .redirectD(redirectD)
-    );
-
-    // 针对R和jal的数据冒险，是否前递由forwardAD/BD判断，前递数据有assign语句判断
-
-    assign ForwardValueE = 32'd0; // 已取消ED前递
-    assign ForwardValueM = early_resultM;
-    assign ForwardValueW = RF_data_iW;
-
-    mux4 #(32) u_mux4_RF_data1(
-        .data_i1(RF_data_o1D),
-        .data_i2(ForwardValueE),
-        .data_i3(ForwardValueM),
-        .data_i4(32'd0),
-        .sel(forwardAD),
-        .data_o(RF_data_o1_mux4D)
-    );
-
-    mux4 #(32) u_mux4_RF_data2(
-        .data_i1(RF_data_o2D),
-        .data_i2(ForwardValueE),
-        .data_i3(ForwardValueM),
-        .data_i4(32'd0),
-        .sel(forwardBD),
-        .data_o(RF_data_o2_mux4D)
+        .redirectE(redirectE)
     );
 
     // valid_pipeline 
@@ -368,7 +341,7 @@ module Datapath (
         .rst(rst),
         .cpu_en(cpu_en),
         .stall(stall),
-        .redirectD(redirectD),
+        .redirectE(redirectE),
         .bus_wait(bus_wait),
         .interrupt_acceptD(interrupt_acceptD),
         .valid_signs(valid_signs),
@@ -381,9 +354,13 @@ module Datapath (
         .bubble_w(bubble_w)
     );
     
-    // lw-use + (M-E) 前递E
+    // 前递数据
+    assign ForwardValueM = early_resultM;
+    assign ForwardValueW = RF_data_iW;
+
+    // 前递E
     mux4 #(32) u_mux2_alu_src1 (
-        .data_i1(RF_data_o1_mux4E), 
+        .data_i1(RF_data_o1E), 
         .data_i2(ForwardValueM), 
         .data_i3(ForwardValueW), 
         .data_i4(32'd0), 
@@ -392,7 +369,7 @@ module Datapath (
     );
 
     mux4 #(32) u_mux2_alu_src0 (
-        .data_i1(RF_data_o2_mux4E), 
+        .data_i1(RF_data_o2E), 
         .data_i2(ForwardValueM), 
         .data_i3(ForwardValueW), 
         .data_i4(32'd0), 

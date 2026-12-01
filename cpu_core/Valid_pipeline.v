@@ -25,7 +25,7 @@ module Valid_pipeline(
         input rst,
         input cpu_en,
         input stall,
-        input redirectD,
+        input redirectE,
         input interrupt_acceptD,
         input bus_wait,
         output [3:0] valid_signs,
@@ -41,7 +41,7 @@ module Valid_pipeline(
     // 原因：flush过于依赖当前默认opcode，控制较为复杂
     // 解决措施：用valid区分有效和无效指令，在结果上进行控制
 
-    // 产生条件：与stall和redirectD有关 + interrupt_acceptD
+    // 产生条件：与stall和redirectE有关 + interrupt_acceptD
     // 生效条件：
 
     localparam V_D  = 3;
@@ -71,10 +71,10 @@ module Valid_pipeline(
                     valid_reg[V_E],
                     valid_reg[V_M]
                 };
-            end else if (redirectD)  begin
+            end else if (redirectE)  begin
                 valid_reg <= {
                     1'b0,
-                    valid_reg[V_D],
+                    1'b0,
                     valid_reg[V_E],
                     valid_reg[V_M]
                 };
