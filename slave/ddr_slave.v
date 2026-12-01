@@ -131,7 +131,7 @@ module ddr_slave(
 
     assign ddr_offset = m_addr;
 
-    assign cdc_addr = {7'b0, ddr_offset[31:11]};
+    assign cdc_addr = {ddr_offset[28:4], 3'b000};
 
     // ddr_system_rst
     wire ui_system_rst;

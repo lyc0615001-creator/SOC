@@ -514,7 +514,7 @@ module axil_reg_hub (
                     end
 
                     // read stored flag
-                    if (read_complete) begin
+                    if (!write_complete && read_complete) begin
                         ar_stored <= 1'b0;
                     end
                     else if(ar_fire) begin
