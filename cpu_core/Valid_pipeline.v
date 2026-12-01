@@ -23,7 +23,6 @@
 module Valid_pipeline(
         input clk,
         input rst,
-        input cpu_en,
         input stall,
         input redirectE,
         input interrupt_acceptD,
@@ -56,7 +55,7 @@ module Valid_pipeline(
     always @(posedge clk or negedge rst) begin
         if (!rst) begin
             valid_reg <= 4'b0;
-        end else if (cpu_en) begin
+        end else begin
             if (bus_wait) begin
                 valid_reg <= {
                     valid_reg[V_D],

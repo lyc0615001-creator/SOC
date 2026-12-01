@@ -149,25 +149,25 @@ module systolic_array_4x4(
     // 最右侧 / 最下侧不用的输出
     //==================================================
 
-    wire signed [7:0] unused_a0;
-    wire signed [7:0] unused_a1;
-    wire signed [7:0] unused_a2;
-    wire signed [7:0] unused_a3;
+    // wire signed [7:0] unused_a0;
+    // wire signed [7:0] unused_a1;
+    // wire signed [7:0] unused_a2;
+    // wire signed [7:0] unused_a3;
 
-    wire unused_av0;
-    wire unused_av1;
-    wire unused_av2;
-    wire unused_av3;
+    // wire unused_av0;
+    // wire unused_av1;
+    // wire unused_av2;
+    // wire unused_av3;
 
-    wire signed [7:0] unused_w0;
-    wire signed [7:0] unused_w1;
-    wire signed [7:0] unused_w2;
-    wire signed [7:0] unused_w3;
+    // wire signed [7:0] unused_w0;
+    // wire signed [7:0] unused_w1;
+    // wire signed [7:0] unused_w2;
+    // wire signed [7:0] unused_w3;
 
-    wire unused_wv0;
-    wire unused_wv1;
-    wire unused_wv2;
-    wire unused_wv3;
+    // wire unused_wv0;
+    // wire unused_wv1;
+    // wire unused_wv2;
+    // wire unused_wv3;
 
     //************** row 0 ******************** 
     pe u_pe00(
@@ -238,10 +238,12 @@ module systolic_array_4x4(
         .act_in(a02_03),
         .weight_in(weight_in3),
 
-        .act_valid_out(unused_av0),
+        // .act_valid_out(unused_av0),
+        .act_valid_out(),
         .weight_valid_out(wv03_13),
 
-        .act_out(unused_a0),
+        // .act_out(unused_a0),
+        .act_out(),
         .weight_out(w03_13),
 
         .psum_out(c03)
@@ -316,10 +318,12 @@ module systolic_array_4x4(
         .act_in(a12_13),
         .weight_in(w03_13),
 
-        .act_valid_out(unused_av1),
+        // .act_valid_out(unused_av1),
+        .act_valid_out(),
         .weight_valid_out(wv13_23),
 
-        .act_out(unused_a1),
+        // .act_out(unused_a1),
+        .act_out(),
         .weight_out(w13_23),
 
         .psum_out(c13)
@@ -394,10 +398,12 @@ module systolic_array_4x4(
         .act_in(a22_23),
         .weight_in(w13_23),
 
-        .act_valid_out(unused_av2),
+        // .act_valid_out(unused_av2),
+        .act_valid_out(),
         .weight_valid_out(wv23_33),
 
-        .act_out(unused_a2),
+        // .act_out(unused_a2),
+        .act_out(),
         .weight_out(w23_33),
 
         .psum_out(c23)
@@ -416,10 +422,12 @@ module systolic_array_4x4(
         .weight_in(w20_30),
 
         .act_valid_out(av30_31),
-        .weight_valid_out(unused_wv0),
+        // .weight_valid_out(unused_wv0),
+        .weight_valid_out(),
 
         .act_out(a30_31),
-        .weight_out(unused_w0),
+        // .weight_out(unused_w0),
+        .weight_out(),
 
         .psum_out(c30)
     );
@@ -435,10 +443,12 @@ module systolic_array_4x4(
         .weight_in(w21_31),
 
         .act_valid_out(av31_32),
-        .weight_valid_out(unused_wv1),
+        // .weight_valid_out(unused_wv1),
+        .weight_valid_out(),
 
         .act_out(a31_32),
-        .weight_out(unused_w1),
+        // .weight_out(unused_w1),
+        .weight_out(),
 
         .psum_out(c31)
     );
@@ -454,10 +464,12 @@ module systolic_array_4x4(
         .weight_in(w22_32),
 
         .act_valid_out(av32_33),
-        .weight_valid_out(unused_wv2),
+        // .weight_valid_out(unused_wv2),
+        .weight_valid_out(),
 
         .act_out(a32_33),
-        .weight_out(unused_w2),
+        // .weight_out(unused_w2),
+        .weight_out(),
 
         .psum_out(c32)
     );
@@ -472,11 +484,15 @@ module systolic_array_4x4(
         .act_in(a32_33),
         .weight_in(w23_33),
 
-        .act_valid_out(unused_av3),
-        .weight_valid_out(unused_wv3),
+        // .act_valid_out(unused_av3),
+        .act_valid_out(),
+        // .weight_valid_out(unused_wv3),
+        .weight_valid_out(),
 
-        .act_out(unused_a3),
-        .weight_out(unused_w3),
+        // .act_out(unused_a3),
+        .act_out(),
+        // .weight_out(unused_w3),
+        .weight_out(),
 
         .psum_out(c33)
     );

@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 module dma_cfg_checker (
     input  wire [31:0] src_addr,
     input  wire [31:0] dst_addr,

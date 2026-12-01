@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 module mux2 #(parameter WIDTH = 32) (
     input [WIDTH-1:0] data_i1,
     input [WIDTH-1:0] data_i2,

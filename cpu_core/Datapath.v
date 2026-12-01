@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 module Datapath (
     input clk, rst,
-    input cpu_en, irq,
+    input irq,
     input [31:0] instrD,
     input [31:0] DM_data_oM,
     input reg_write_enE, reg_write_enM,
@@ -89,7 +89,7 @@ module Datapath (
     assign cp0_write_fireE = validE && cp0_write_enE;
     assign interrupt_acceptD = irq && status_ie && !status_exl && validD && !cp0_write_fireE && !redirectE && !hold_front;
     
-    assign eret_fireE = cpu_en && validE && eretE && !hold_front; 
+    assign eret_fireE = validE && eretE && !hold_front; 
     assign eret_selE = eret_fireE;
 
     // ** v 4.82 关键bug修复
@@ -98,7 +98,6 @@ module Datapath (
     repair_flopenrc u_repair_flopenrc(
         .clk(clk),
         .rst(rst),
-        .cpu_en(cpu_en),
         .en(~hold_de),
         .clear(bubble_e),
 
@@ -140,7 +139,7 @@ module Datapath (
     // =========指令执行模块===========
 
     // pc 一级延迟
-    pc u_pc(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_pc), .pc_i(pc_iE), .pc_o(pc_oF));
+    pc u_pc(.clk(clk), .rst(rst), .en(~hold_pc), .pc_i(pc_iE), .pc_o(pc_oF));
     
     adder u_adder_plus4(
         .add_i1(pc_oF), 
@@ -149,14 +148,12 @@ module Datapath (
         );
     
     // v 5.1 更改为F-D流水
-    flopenrc #(32) u_flopenrc_pc_plus4D(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_fd), .clear(1'b0), .din(pc_plus4F), .dout(pc_plus4D));
+    flopenrc #(32) u_flopenrc_pc_plus4D(.clk(clk), .rst(rst), .en(~hold_fd), .clear(1'b0), .din(pc_plus4F), .dout(pc_plus4D));
 
     assign rf_write_enW = validW && reg_write_enW;
     Regfile u_Regfile(
         .clk(clk), 
-        .rst(rst),
         .w_en(rf_write_enW),
-        .cpu_en(cpu_en),
         .RF_address1(rsD),
         .RF_address2(rtD), 
         .RF_address3(RF_address3W),
@@ -168,36 +165,36 @@ module Datapath (
 
     // D -> E 流水线触发器
     // 延迟变量 imm_extD rsD rtD rdD pc_plus4D shamtD
-    flopenrc #(32) u_flopenrc_sign_extE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(imm_extD), .dout(imm_extE));
+    flopenrc #(32) u_flopenrc_sign_extE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(imm_extD), .dout(imm_extE));
 
-    flopenrc #(5) u_flopenrc_rsE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(rsD), .dout(rsE));
-    flopenrc #(5) u_flopenrc_rtE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(rtD), .dout(rtE));
-    flopenrc #(5) u_flopenrc_rdE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(rdD), .dout(rdE));
-    flopenrc #(5) u_flopenrc_shamtE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(shamtD), .dout(shamtE));
+    flopenrc #(5) u_flopenrc_rsE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(rsD), .dout(rsE));
+    flopenrc #(5) u_flopenrc_rtE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(rtD), .dout(rtE));
+    flopenrc #(5) u_flopenrc_rdE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(rdD), .dout(rdE));
+    flopenrc #(5) u_flopenrc_shamtE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(shamtD), .dout(shamtE));
 
-    flopenrc #(32) u_flopenrc_pc_plus4E(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(pc_plus4D), .dout(pc_plus4E));
+    flopenrc #(32) u_flopenrc_pc_plus4E(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(pc_plus4D), .dout(pc_plus4E));
 
     // 跳转指令
-    flopenrc #(32) u_flopenrc_pc_branchE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(pc_branchD), .dout(pc_branchE));
-    flopenrc #(32) u_flopenrc_pc_jumpE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(pc_jumpD), .dout(pc_jumpE));
+    flopenrc #(32) u_flopenrc_pc_branchE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(pc_branchD), .dout(pc_branchE));
+    flopenrc #(32) u_flopenrc_pc_jumpE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(pc_jumpD), .dout(pc_jumpE));
     
 
     // E -> M 流水线触发器  
     // 延迟变量  DM_data_iE RF_address3E early_resultE
-    flopenrc #(32) u_flopenrc_early_resultM(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_em), .clear(1'b0), .din(early_resultE), .dout(early_resultM));
-    flopenrc #(32) u_flopenrc_DM_data_iM(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_em), .clear(1'b0), .din(DM_data_iE), .dout(DM_data_iM));
-    flopenrc #(5) u_flopenrc_RF_address3M(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_em), .clear(1'b0), .din(RF_address3E), .dout(RF_address3M));
+    flopenrc #(32) u_flopenrc_early_resultM(.clk(clk), .rst(rst), .en(~hold_em), .clear(1'b0), .din(early_resultE), .dout(early_resultM));
+    flopenrc #(32) u_flopenrc_DM_data_iM(.clk(clk), .rst(rst), .en(~hold_em), .clear(1'b0), .din(DM_data_iE), .dout(DM_data_iM));
+    flopenrc #(5) u_flopenrc_RF_address3M(.clk(clk), .rst(rst), .en(~hold_em), .clear(1'b0), .din(RF_address3E), .dout(RF_address3M));
 
     // M -> W 数据存储器延迟同步
     // 延迟变量  RF_address3M  early_resultM DM_data_oM
-    flopenrc #(32) u_flopenrc_early_resultW(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(1'b1), .clear(bubble_w), .din(early_resultM), .dout(early_resultW));
-    flopenrc #(5) u_flopenrc_RF_address3W(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(1'b1), .clear(bubble_w), .din(RF_address3M), .dout(RF_address3W));
+    flopenrc #(32) u_flopenrc_early_resultW(.clk(clk), .rst(rst), .en(1'b1), .clear(bubble_w), .din(early_resultM), .dout(early_resultW));
+    flopenrc #(5) u_flopenrc_RF_address3W(.clk(clk), .rst(rst), .en(1'b1), .clear(bubble_w), .din(RF_address3M), .dout(RF_address3W));
 
-    flopenrc #(32) u_flopenrc_DM_data_oW(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(1'b1), .clear(bubble_w), .din(DM_data_oM), .dout(DM_data_oW));
+    flopenrc #(32) u_flopenrc_DM_data_oW(.clk(clk), .rst(rst), .en(1'b1), .clear(bubble_w), .din(DM_data_oM), .dout(DM_data_oW));
 
     //  pc F-> D
     wire [31:0] pc_oD;
-    flopenrc #(32) u_flopenrc_pc_oD(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_fd), .clear(1'b0), .din(pc_oF), .dout(pc_oD));
+    flopenrc #(32) u_flopenrc_pc_oD(.clk(clk), .rst(rst), .en(~hold_fd), .clear(1'b0), .din(pc_oF), .dout(pc_oD));
 
 
 
@@ -286,7 +283,6 @@ module Datapath (
     cp0 u_cp0(
         .clk(clk),
         .rst(rst),
-        .cpu_en(cpu_en),
         .interrupt_accept(interrupt_acceptD),
         .eret(eret_fireE),
         .epc_i(pc_oD),
@@ -337,7 +333,6 @@ module Datapath (
     Valid_pipeline u_Valid_pipeline(
         .clk(clk),
         .rst(rst),
-        .cpu_en(cpu_en),
         .stall(stall),
         .redirectE(redirectE),
         .bus_wait(bus_wait),

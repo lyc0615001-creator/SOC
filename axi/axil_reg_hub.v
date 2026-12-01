@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 module axil_reg_hub (
     input  wire         clk,
     input  wire         rst_n,
@@ -482,34 +483,49 @@ module axil_reg_hub (
         end else begin
             case (state)
                 IDLE: begin
+                    // 数据捕获
                     if (aw_fire) begin
                         awaddr_reg <= s_axi_awaddr;
-                        aw_stored  <= 1'b1;
                     end
 
                     if (w_fire) begin
                         wdata_reg <= s_axi_wdata;
                         wstrb_reg <= s_axi_wstrb;
-                        w_stored  <= 1'b1;
                     end
 
                     if (ar_fire) begin
                         araddr_reg <= s_axi_araddr;
-                        ar_stored  <= 1'b1;
                     end
 
+                    // write stored flags
                     if (write_complete) begin
-                        state <= EXEC_WRITE;
-
                         aw_stored <= 1'b0;
                         w_stored  <= 1'b0;
 
                     end
-                    else if (read_complete) begin
-                        state      <= EXEC_READ;
+                    else begin
+                        if (aw_fire) begin
+                            aw_stored <= 1'b1;
+                        end
 
-                        ar_stored  <= 1'b0;
+                        if (w_fire) begin
+                            w_stored <= 1'b1;
+                        end
                     end
+
+                    // read stored flag
+                    if (read_complete) begin
+                        ar_stored <= 1'b0;
+                    end
+                    else if(ar_fire) begin
+                        ar_stored <= 1'b1;
+                    end
+                    
+                    // FSM
+                    if (write_complete)
+                        state <= EXEC_WRITE;
+                    else if (read_complete)
+                        state <= EXEC_READ;
                 end
                 EXEC_WRITE: begin
                     // 1. 地址不存在

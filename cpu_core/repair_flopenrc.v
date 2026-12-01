@@ -1,7 +1,7 @@
+`timescale 1ns/1ps
 module repair_flopenrc (
     input  wire         clk,
     input  wire         rst,
-    input  wire         cpu_en,
     input  wire         en,
     input  wire         clear,
 
@@ -20,7 +20,7 @@ module repair_flopenrc (
         if (!rst) begin
             RF_data_o1E <= 32'b0;
             RF_data_o2E <= 32'b0;
-        end else if (cpu_en) begin
+        end else begin
             if (clear) begin
                 RF_data_o1E <= 32'b0;
                 RF_data_o2E <= 32'b0;

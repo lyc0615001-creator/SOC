@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 module dcache (
     input  wire        clk,
     input  wire        rst_n,
@@ -82,10 +83,8 @@ module dcache (
     assign pri_req_tag    = s_addr[31:10];
     assign pri_req_index  = s_addr[9:4];
 
-    wire [7:0] data_index;
     wire [7:0] save_index;
 
-    assign data_index = {req_index, req_word};
     assign save_index = {req_index, fill_word};
 
     // 0x8400_0000 ~ 0x87FF_FFFF
@@ -144,17 +143,19 @@ module dcache (
 
     // 独立写口：从原状态机中移出这次数组写入
     always @(posedge clk) begin
-        if (rst_n && state == FILL_WAIT && m_valid)
+        if (state == FILL_WAIT && m_valid)
             data_mem[save_index] <= m_rdata;
-        if (rst_n && state == FILL_WAIT && m_valid && reach_top) begin
+        if (state == FILL_WAIT && m_valid && reach_top) begin
             tag_mem[req_index]   <= req_tag;
         end
     end
 
     // 接收请求时启动同步读，下一拍 LOOKUP 使用结果
-    always @(posedge clk) begin
-        if (rst_n && state == IDLE &&
-            s_request && s_read && cacheable)
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            data_rd_reg <= 32'd0;
+        end
+        else if (state == IDLE && s_request && s_read && cacheable)
             data_rd_reg <= data_mem[s_addr[9:2]];
     end
 

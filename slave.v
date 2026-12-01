@@ -34,7 +34,6 @@ module slave(
 
         input              rom_en,
         input     [31:0]   pc_oF,
-        input              cpu_en,
         output    [31:0]   instr,
 
         input              cpu_request,

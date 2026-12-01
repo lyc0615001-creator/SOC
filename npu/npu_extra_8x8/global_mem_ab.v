@@ -22,7 +22,6 @@
 
 module global_mem_ab(
     input  wire              clk,
-    input  wire              rst_n,
 
     input  wire              wr_en,
     input  wire [3:0]        wr_group_addr,

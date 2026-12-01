@@ -1,6 +1,6 @@
+`timescale 1ns/1ps
 module MIPS (
     input clk, rst,
-    input cpu_en,
     input irq,
     input [31:0] instrD,
     input [31:0] DM_data_oM,
@@ -28,7 +28,6 @@ module MIPS (
         .clk(clk), 
         .rst(rst),
         .irq(irq),
-        .cpu_en(cpu_en),
         .instrD(instrD),
         .DM_data_oM(DM_data_oM),
         .reg_write_enE(reg_write_enE), 
@@ -68,12 +67,11 @@ module MIPS (
     // 让valid 只生效在处理器内部
     assign mem_write_en_effM = validM && mem_write_enM;
     assign mem_read_en_effM = validM && mem_read_enM;
-    assign rom_en = cpu_en && ~hold_fd;
+    assign rom_en = ~hold_fd;
 
     Controller u_Controller(
         .clk(clk),
         .rst(rst),
-        .cpu_en(cpu_en),
         .hold_de(hold_de), 
         .hold_em(hold_em), 
         .bubble_e(bubble_e), 

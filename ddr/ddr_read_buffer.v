@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 module ddr_read_buffer (
     input  wire          clk,
     input  wire          rst_n,

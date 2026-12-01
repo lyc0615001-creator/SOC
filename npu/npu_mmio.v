@@ -159,37 +159,42 @@ module npu_mmio (
             b_wr_data <= 32'd0;
             b_wr_be   <= 4'd0;
         end else begin
-            npu_en <= 1'd0;
-            a_wr_en   <= 1'd0;
-            b_wr_en   <= 1'd0;
-
             if (wr_ctrl) begin
                 npu_en <= npu_wdata[0];
                 irq_en <= npu_wdata[1];
             end
-            if (wr_legacy_a) begin
-                a_wr_en   <= 1'd1;
-                a_wr_group_addr <= addr[5:2];
-                a_wr_data <= wr_data;
-                a_wr_be   <= wr_be;
-            end
+            else npu_en <= 1'd0;
+
             if (wr_packed_a) begin
-                a_wr_en   <= 1'd1;
+                a_wr_en <= 1'd1;
                 a_wr_group_addr <= addr[3:0];
                 a_wr_data <= npu_wdata;
                 a_wr_be   <= 4'b1111;
             end
-            if (wr_legacy_b) begin
-                b_wr_en   <= 1'd1;
-                b_wr_group_addr <= addr[5:2];
-                b_wr_data <= wr_data;
-                b_wr_be   <= wr_be;
+            else if (wr_legacy_a) begin
+                a_wr_en <= 1'd1;
+                a_wr_group_addr <= addr[5:2];
+                a_wr_data <= wr_data;
+                a_wr_be   <= wr_be;
             end
+            else begin
+                a_wr_en <= 1'd0;
+            end
+
             if (wr_packed_b) begin
                 b_wr_en   <= 1'd1;
                 b_wr_group_addr <= addr[3:0];
                 b_wr_data <= npu_wdata;
                 b_wr_be   <= 4'b1111;
+            end
+            else if (wr_legacy_b) begin
+                b_wr_en   <= 1'd1;
+                b_wr_group_addr <= addr[5:2];
+                b_wr_data <= wr_data;
+                b_wr_be   <= wr_be;
+            end
+            else begin
+                b_wr_en   <= 1'd0;
             end
         end
     end
@@ -197,17 +202,19 @@ module npu_mmio (
     always @(*) begin
         npu_rdata = 32'd0;
         if (mimo_read) begin
-            case (npu_addr[11:0])
-                CTRL: begin
-                    npu_rdata = {30'd0, irq_en, 1'b0};
-                end
-                STATUS: begin
-                    npu_rdata = {30'd0, pending, npu_busy};
-                end
-                default: npu_rdata = 32'd0;
-            endcase
             if (re_c) begin
                 npu_rdata = c_rd_data;
+            end
+            else begin
+                case (npu_addr[11:0])
+                    CTRL: begin
+                        npu_rdata = {30'd0, irq_en, 1'b0};
+                    end
+                    STATUS: begin
+                        npu_rdata = {30'd0, pending, npu_busy};
+                    end
+                    default: npu_rdata = 32'd0;
+                endcase
             end
         end
     end

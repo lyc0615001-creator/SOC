@@ -27,7 +27,6 @@ module npu_controller(
 
         input  wire                   start,
         input  wire                   store,
-        output wire                   busy,
         output wire                   done,
 
         output reg [2:0]              cycle_cnt,
@@ -76,7 +75,6 @@ module npu_controller(
     reg store_reg;
 
     // 定义状态
-    assign busy  = (state != IDLE) && (state != DONE);
     // assign clear = state == CLEAR;
     assign done  = state == DONE;
 

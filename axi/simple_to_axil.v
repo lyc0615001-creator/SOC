@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 module simple_to_axil (
     input  wire         clk,
     input  wire         rst_n,
@@ -146,19 +147,20 @@ module simple_to_axil (
                     end
                 end
                 W_SEND: begin
-                    if (aw_fire) begin
-                        aw_done <= 1'd1;
-                    end
-
-                    if (w_fire) begin
-                        w_done <= 1'd1;
-                    end
-
                     if ((aw_done || aw_fire) && (w_done || w_fire)) begin
                         state <= W_RESP;
 
                         aw_done <= 1'd0;
                         w_done  <= 1'd0;
+                    end
+                    else begin
+                        if (aw_fire) begin
+                            aw_done <= 1'd1;
+                        end
+
+                        if (w_fire) begin
+                            w_done <= 1'd1;
+                        end
                     end
                 end
                 W_RESP: begin

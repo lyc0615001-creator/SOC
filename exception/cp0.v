@@ -23,7 +23,6 @@
 module cp0(
         input              clk,
         input              rst,
-        input              cpu_en,
 
         input              interrupt_accept,
         input              eret,
@@ -64,23 +63,21 @@ module cp0(
             count  <= 32'd0;
             compare <= 32'd0;
         end else begin
-            if (cpu_en) begin
-                if (interrupt_accept) begin
-                    status[1] <= 1'b1;
-                    epc <= epc_i;
-                    cause[3:0] <= 4'b0001;
-                end else if (eret) begin
-                    status[1] <= 1'b0;
-                end else if (cp0_we) begin
-                    case (cp0_addr)
-                        5'd9: count<= cp0_wdata;
-                        5'd11: compare<= cp0_wdata;
-                        5'd12: status<= cp0_wdata;
-                        5'd13: cause<= cp0_wdata;
-                        5'd14: epc<= cp0_wdata;
-                        default: ;
-                    endcase
-                end
+            if (interrupt_accept) begin
+                status[1] <= 1'b1;
+                epc <= epc_i;
+                cause[3:0] <= 4'b0001;
+            end else if (eret) begin
+                status[1] <= 1'b0;
+            end else if (cp0_we) begin
+                case (cp0_addr)
+                    5'd9: count<= cp0_wdata;
+                    5'd11: compare<= cp0_wdata;
+                    5'd12: status<= cp0_wdata;
+                    5'd13: cause<= cp0_wdata;
+                    5'd14: epc<= cp0_wdata;
+                    default: ;
+                endcase
             end
         end 
     end

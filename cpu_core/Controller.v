@@ -1,5 +1,6 @@
+`timescale 1ns/1ps
 module Controller (
-    input clk, rst, cpu_en,
+    input clk, rst,
     input hold_de, hold_em,
     input bubble_e, bubble_w,
     input [4:0] rs,
@@ -20,7 +21,7 @@ module Controller (
 
     wire branchD, branch_neD, jumpD, jrD;
     wire mem_read_enD, mem_read_enE;
-    wire reg_write_en_tempD, reg_write_enD, reg_write_enE;
+    wire reg_write_en_tempD, reg_write_enD;
     wire [1:0] reg_dst_muxD;
     wire alu_src_muxD;
     wire mem_write_enD, mem_write_enE;
@@ -32,7 +33,6 @@ module Controller (
     // 主控制信号译码
     main_decode u_main_decode(
         .op_code(op_code),
-        .funct(funct),
         .rs(rs),
         .sign(sign),
         .aluop(aluop)
@@ -72,63 +72,56 @@ module Controller (
 
     // 针对eret指令的特殊处理
     assign eretD = (op_code == 6'b010000) && (rs == 5'b10000) && (funct == 6'b011000);
-
-    // // used_rsD
-    // flopenrc #(1) u_flopenrc_used_rsE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(used_rsD), .dout(used_rsE));
-
-    // // used_rtD
-    // flopenrc #(1) u_flopenrc_used_rtE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(used_rtD), .dout(used_rtE));
   
     // cp0_write_en
-    flopenrc #(1) u_flopenrc_cp0_write_enE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(cp0_write_enD), .dout(cp0_write_enE));
+    flopenrc #(1) u_flopenrc_cp0_write_enE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(cp0_write_enD), .dout(cp0_write_enE));
 
     // mem_read_en
-    flopenrc #(1) u_flopenrc_mem_read_enE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(mem_read_enD), .dout(mem_read_enE));
-    flopenrc #(1) u_flopenrc_mem_read_enM(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_em), .clear(1'b0), .din(mem_read_enE), .dout(mem_read_enM));
+    flopenrc #(1) u_flopenrc_mem_read_enE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(mem_read_enD), .dout(mem_read_enE));
+    flopenrc #(1) u_flopenrc_mem_read_enM(.clk(clk), .rst(rst), .en(~hold_em), .clear(1'b0), .din(mem_read_enE), .dout(mem_read_enM));
 
     // branch
-    flopenrc #(1) u_flopenrc_branchE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(branchD), .dout(branchE));
+    flopenrc #(1) u_flopenrc_branchE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(branchD), .dout(branchE));
 
     // branch_ne
-    flopenrc #(1) u_flopenrc_branch_neE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(branch_neD), .dout(branch_neE));
+    flopenrc #(1) u_flopenrc_branch_neE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(branch_neD), .dout(branch_neE));
 
     // jump
-    flopenrc #(1) u_flopenrc_jumpE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(jumpD), .dout(jumpE));
+    flopenrc #(1) u_flopenrc_jumpE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(jumpD), .dout(jumpE));
 
     // jr
-    flopenrc #(1) u_flopenrc_jrE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(jrD), .dout(jrE));
+    flopenrc #(1) u_flopenrc_jrE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(jrD), .dout(jrE));
 
     // eret
-    flopenrc #(1) u_flopenrc_eretE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(eretD), .dout(eretE));
+    flopenrc #(1) u_flopenrc_eretE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(eretD), .dout(eretE));
 
     // reg_write_en
-    flopenrc #(1) u_flopenrc_reg_write_enE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(reg_write_enD), .dout(reg_write_enE));
-    flopenrc #(1) u_flopenrc_reg_write_enM(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_em), .clear(1'b0), .din(reg_write_enE), .dout(reg_write_enM));
-    flopenrc #(1) u_flopenrc_reg_write_enW(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(1'b1), .clear(1'b0), .din(reg_write_enM), .dout(reg_write_enW));
+    flopenrc #(1) u_flopenrc_reg_write_enE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(reg_write_enD), .dout(reg_write_enE));
+    flopenrc #(1) u_flopenrc_reg_write_enM(.clk(clk), .rst(rst), .en(~hold_em), .clear(1'b0), .din(reg_write_enE), .dout(reg_write_enM));
+    flopenrc #(1) u_flopenrc_reg_write_enW(.clk(clk), .rst(rst), .en(1'b1), .clear(1'b0), .din(reg_write_enM), .dout(reg_write_enW));
 
     // reg_dst_mux
-    flopenrc #(2) u_flopenrc_reg_dst_muxE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(reg_dst_muxD), .dout(reg_dst_muxE));
+    flopenrc #(2) u_flopenrc_reg_dst_muxE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(reg_dst_muxD), .dout(reg_dst_muxE));
 
     // alu_src_mux
-    flopenrc #(1) u_flopenrc_alu_src_muxE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(alu_src_muxD), .dout(alu_src_muxE));
+    flopenrc #(1) u_flopenrc_alu_src_muxE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(alu_src_muxD), .dout(alu_src_muxE));
 
     // mem_write_en
-    flopenrc #(1) u_flopenrc_mem_write_enE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(mem_write_enD), .dout(mem_write_enE));
-    flopenrc #(1) u_flopenrc_mem_write_enM(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_em), .clear(1'b0), .din(mem_write_enE), .dout(mem_write_enM));
+    flopenrc #(1) u_flopenrc_mem_write_enE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(mem_write_enD), .dout(mem_write_enE));
+    flopenrc #(1) u_flopenrc_mem_write_enM(.clk(clk), .rst(rst), .en(~hold_em), .clear(1'b0), .din(mem_write_enE), .dout(mem_write_enM));
 
     // reg_data_mux
-    flopenrc #(2) u_flopenrc_reg_data_muxE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(reg_data_muxD), .dout(reg_data_muxE));
-    flopenrc #(2) u_flopenrc_reg_data_muxM(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_em), .clear(1'b0), .din(reg_data_muxE), .dout(reg_data_muxM));
-    flopenrc #(2) u_flopenrc_reg_data_muxW(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(1'b1), .clear(bubble_w), .din(reg_data_muxM), .dout(reg_data_muxW));
+    flopenrc #(2) u_flopenrc_reg_data_muxE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(reg_data_muxD), .dout(reg_data_muxE));
+    flopenrc #(2) u_flopenrc_reg_data_muxM(.clk(clk), .rst(rst), .en(~hold_em), .clear(1'b0), .din(reg_data_muxE), .dout(reg_data_muxM));
+    flopenrc #(2) u_flopenrc_reg_data_muxW(.clk(clk), .rst(rst), .en(1'b1), .clear(bubble_w), .din(reg_data_muxM), .dout(reg_data_muxW));
 
     // alu_control
-    flopenrc #(4) u_flopenrc_alu_controlE(.clk(clk), .rst(rst), .cpu_en(cpu_en), .en(~hold_de), .clear(bubble_e), .din(alu_controlD), .dout(alu_controlE));
+    flopenrc #(4) u_flopenrc_alu_controlE(.clk(clk), .rst(rst), .en(~hold_de), .clear(bubble_e), .din(alu_controlD), .dout(alu_controlE));
 
 endmodule
 
 module main_decode (
     input [5:0] op_code,
-    input [5:0] funct,
     input [4:0] rs,
     output [12:0] sign,
     output [2:0] aluop

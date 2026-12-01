@@ -111,11 +111,14 @@ module timer_mimo(
         //=========================
         // 1. Timer计数
         //=========================
-        if (timer_en) begin
+        if (wr_count) begin
+            count_next = timer_wdata;
+        end
+        else if (timer_en) begin
             if (timer_match) begin
                 count_next = 32'd0;
             end else begin
-                count_next = count_next + 32'd1;
+                count_next = count + 32'd1;
             end
         end
 
@@ -127,9 +130,7 @@ module timer_mimo(
             irq_en_next = timer_wdata[1];
         end
 
-        if (wr_count) begin
-            count_next = timer_wdata;
-        end
+        
 
         if (wr_compare) begin
             compare_next = timer_wdata;
