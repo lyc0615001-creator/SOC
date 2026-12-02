@@ -84,12 +84,14 @@ module uart_mmio(
 
             // uart rx 接收新数据
             if (rx_valid) begin
-                rx_ready <= 1'b1;
                 rx_data_reg <= rx_data;
             end
 
             if (rx_re_fire) begin
                 rx_ready <= 1'b0;
+            end
+            else if (rx_valid) begin
+                rx_ready <= 1'b1;
             end
 
         end

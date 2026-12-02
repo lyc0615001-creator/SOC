@@ -119,7 +119,7 @@ module ddr_cdc_bridge(
     assign bus_ready = bus_state == BUS_RESP;
 
     // cpu domain
-    always @(posedge cpu_clk) begin
+    always @(posedge cpu_clk or negedge cpu_rstn) begin
         if (!cpu_rstn) begin
             // IDLE阶段
             bus_addr  <= 28'd0;
@@ -196,13 +196,15 @@ module ddr_cdc_bridge(
 
             mig_state <= MIG_IDLE;
         end else begin
-
-            if (req_valid && req_ready) begin
-                req_valid <= 1'b0;
-            end
-
             req_sync1 <= req_toggle;
             req_sync2 <= req_sync1;
+
+            if ((mig_state == MIG_IDLE) && mig_recept_fire) begin
+                req_valid <= 1'b1;
+            end
+            else if (req_valid && req_ready) begin
+                req_valid <= 1'b0;
+            end
 
             case (mig_state)
                 MIG_IDLE: begin
@@ -213,8 +215,6 @@ module ddr_cdc_bridge(
                         req_addr  <= bus_addr;
                         req_wdata <= bus_wdata;
                         req_wmask <= bus_wmask;
-
-                        req_valid <= 1'b1;
 
                         mig_state <= MIG_WAIT;
                     end

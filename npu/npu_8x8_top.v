@@ -30,13 +30,15 @@ module npu_8x8_top(
 
     // Global A write
     input  wire                    a_wr_en,
-    input  wire [5:0]              a_wr_addr,
-    input  wire signed [7:0]       a_wr_data,
+    input  wire [3:0]              a_wr_group_addr,
+    input  wire [31:0]             a_wr_data,
+    input  wire [3:0]              a_wr_be,
 
     // Global B write
     input  wire                    b_wr_en,
-    input  wire [5:0]              b_wr_addr,
-    input  wire signed [7:0]       b_wr_data,
+    input  wire [3:0]              b_wr_group_addr,
+    input  wire [31:0]             b_wr_data,
+    input  wire [3:0]              b_wr_be,
 
     // Global C read
     input  wire [5:0]              c_rd_addr,
@@ -51,6 +53,7 @@ module npu_8x8_top(
     wire compute_done;
 
     wire store_start;
+    wire store_result;
     wire store_done;
 
     wire       tile_m;
@@ -76,6 +79,7 @@ module npu_8x8_top(
 
         // C tile store
         .store_start(store_start),
+        .store_result(store_result),
         .store_done(store_done),
 
         // 当前tile坐标
@@ -109,7 +113,6 @@ module npu_8x8_top(
         .rst_n(rst_n),
 
         .start(tile_load_start),
-        .busy(),
         .done(tile_load_done),
 
         .tile_m(tile_m),
@@ -135,26 +138,30 @@ module npu_8x8_top(
     );
 
     // GLOBAL ABC 
-    global_mem_a u_global_mem_a(
+    global_mem_ab u_global_mem_a(
         .clk(clk),
 
         .wr_en(a_wr_en),
-        .wr_addr(a_wr_addr),
+        .wr_group_addr(a_wr_group_addr),
         .wr_data(a_wr_data),
+        .wr_be(a_wr_be),
 
         .rd_addr(gmem_a_rd_addr),
         .rd_data(gmem_a_rd_data)
     );
-    global_mem_b u_global_mem_b(
+
+    global_mem_ab u_global_mem_b(
         .clk(clk),
 
         .wr_en(b_wr_en),
-        .wr_addr(b_wr_addr),
+        .wr_group_addr(b_wr_group_addr),
         .wr_data(b_wr_data),
+        .wr_be(b_wr_be),
 
         .rd_addr(gmem_b_rd_addr),
         .rd_data(gmem_b_rd_data)
     );
+
     global_mem_c u_global_mem_c(
         .clk(clk),
 
@@ -177,7 +184,7 @@ module npu_8x8_top(
 
         .start(compute_start),
         .clear(clear_acc),
-        .busy(),
+        .store(store_result),
         .done(compute_done),
 
         // A矩阵写入口：row-major
@@ -200,7 +207,6 @@ module npu_8x8_top(
         .rst_n(rst_n),
 
         .start(store_start),
-        .busy(),
         .done(store_done),
 
         .tile_m(tile_m),

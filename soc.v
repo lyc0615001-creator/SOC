@@ -54,12 +54,11 @@ module soc(
     wire      [31:0]  cpu_addr;
     wire      [31:0]  cpu_wdata;
     wire      [31:0]  cpu_rdata;
+    wire      [1:0]   cpu_resp;
 
     wire              rom_en;
     wire      [31:0]  pc_oF;
     wire      [31:0]  instr;
-
-    wire              cpu_en;
 
     wire              cpu_request;
     wire              cpu_ready;
@@ -102,7 +101,6 @@ module soc(
         .clk(clk_cpu_50),
         .rst(cpu_rst_n),
         .cpu_rdataM(cpu_rdata), // 获得读数据
-        .cpu_en(cpu_en), // 分频信号
         .cpu_readM(cpu_read), // 读使能
         .cpu_writeM(cpu_write), // 写使能
         .cpu_wstrbM(cpu_wstrb), // 字节写使能
@@ -116,7 +114,7 @@ module soc(
         // instr
         .rom_en(rom_en),
         .pc_oF(pc_oF),
-        .instrIM(instr),
+        .instrD(instr),
         .cpu_requestM(cpu_request)
     );
 
@@ -142,7 +140,6 @@ module soc(
         .rom_en(rom_en),
         .pc_oF(pc_oF),
         .instr(instr),
-        .cpu_en(cpu_en),
 
         .cpu_request(cpu_request),
         .cpu_read(cpu_read),
@@ -153,6 +150,7 @@ module soc(
 
         .cpu_ready(cpu_ready),
         .cpu_rdata(cpu_rdata),
+        .cpu_resp(cpu_resp),
 
         .cpu_irq(cpu_irq),
 

@@ -26,7 +26,7 @@ module npu_core_4x4 (
 
     input  wire                    start,
     input  wire                    clear,
-    output wire                    busy,
+    input  wire                    store,
     output wire                    done,
 
     // A矩阵写入口：row-major
@@ -47,7 +47,7 @@ module npu_core_4x4 (
     // npu_controller
     //==================================================
 
-    wire [3:0]  cycle_cnt;
+    wire [2:0]  cycle_cnt;
 
     // 结果矩阵
     wire signed [31:0]      c00;
@@ -82,7 +82,7 @@ module npu_core_4x4 (
         // .clear(clear),
 
         .start(start),
-        .busy(busy),
+        .store(store),
         .done(done),
 
         .cycle_cnt(cycle_cnt),

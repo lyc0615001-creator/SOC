@@ -25,7 +25,6 @@ module c_tile_store(
     input  wire               rst_n,
 
     input  wire               start,
-    output wire               busy,
     output wire               done,
 
     input  wire               tile_m,
@@ -51,7 +50,6 @@ module c_tile_store(
     reg tile_n_reg;
 
     // 定义状态
-    assign busy = state == STORE;
     assign done = state == DONE;
 
     

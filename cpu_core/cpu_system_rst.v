@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 module cpu_system_rst (
     input         clk_cpu_50,
     input         rst_n,

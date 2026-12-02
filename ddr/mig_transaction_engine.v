@@ -68,7 +68,7 @@ module mig_transaction_engine(
     reg [27:0]  addr_reg;
     reg [127:0] wdata_reg;
     reg [15:0]  wmask_reg;
-    reg         write_reg;
+    // reg         write_reg;
 
     wire req_fire;
 
@@ -92,7 +92,7 @@ module mig_transaction_engine(
             addr_reg   <= 28'd0;
             wdata_reg  <= 128'd0;
             wmask_reg  <= 16'd0;
-            write_reg  <= 1'd0;
+            // write_reg  <= 1'd0;
         end else begin
             rsp_done <= 1'b0;
             case (state)
@@ -101,7 +101,7 @@ module mig_transaction_engine(
                         addr_reg   <= req_addr;
                         wdata_reg  <= req_wdata;
                         wmask_reg  <= req_wmask;
-                        write_reg  <= req_write;
+                        // write_reg  <= req_write;
 
                         if (req_write) begin
                             state <= WRITE_DATA;

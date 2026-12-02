@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 module ddr_system_rst (
     input         ui_clk,
     input         rst_n,

@@ -26,7 +26,7 @@ module npu_controller(
         // output wire                   clear,
 
         input  wire                   start,
-        output wire                   busy,
+        input  wire                   store,
         output wire                   done,
 
         output reg [2:0]              cycle_cnt,
@@ -58,11 +58,10 @@ module npu_controller(
     );
 
     localparam IDLE     = 3'd0;
-    // localparam CLEAR    = 3'd1;
-    localparam FEED     = 3'd2;
-    localparam DRAIN    = 3'd3;
-    localparam STORE    = 3'd4;
-    localparam DONE     = 3'd5;
+    localparam FEED     = 3'd1;
+    localparam DRAIN    = 3'd2;
+    localparam STORE    = 3'd3;
+    localparam DONE     = 3'd4;
 
     localparam FEED_CYCLE  = 3'd6;
     localparam DRAIN_CYCLE = 3'd3;
@@ -73,9 +72,9 @@ module npu_controller(
     reg [3:0] store_cnt;
 
     // 中间变量
+    reg store_reg;
 
     // 定义状态
-    assign busy  = (state != IDLE) && (state != DONE);
     // assign clear = state == CLEAR;
     assign done  = state == DONE;
 
@@ -92,18 +91,18 @@ module npu_controller(
             state <= IDLE;
             cycle_cnt <= 3'd7;
             drain_cnt <= 3'd0;
-            store_cnt <= 3'd0;
+            store_cnt <= 4'd0;
+            
+            store_reg <= 1'b1;
         end else begin
             case (state)
                 IDLE: begin
                     if (begin_affairs) begin
+
+                        store_reg <= store;
                         state <= FEED;
                     end
                 end
-                // CLEAR: begin
-                //     state <= FEED;
-                //     cycle_cnt <= 3'd0;
-                // end
                 FEED: begin
                     if (cycle_cnt == FEED_CYCLE) begin
                         cycle_cnt <= 3'd7;
@@ -115,7 +114,10 @@ module npu_controller(
                 DRAIN: begin
                     if (drain_cnt == DRAIN_CYCLE) begin
                         drain_cnt <= 3'd0;
-                        state <= STORE;
+                        if (store_reg) begin
+                            state <= STORE;
+                        end
+                        else state <= DONE;
                     end else begin
                         drain_cnt <= drain_cnt + 3'd1;
                     end
@@ -141,6 +143,7 @@ module npu_controller(
     end
 
     always @(*) begin
+        wr_data = 32'd0;
         case (store_cnt)
             4'd0:  wr_data = c00;
             4'd1:  wr_data = c01;

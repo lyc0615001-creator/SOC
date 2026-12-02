@@ -25,6 +25,7 @@ module alu(
     input [31:0] alu_data_i1,
     input [31:0] alu_data_i2,
     input [4:0] shamt, //移位指令
+    output        zero,
     output [31:0] alu_data_o
     );
 
@@ -38,5 +39,7 @@ module alu(
                         (alu_control == 4'b0111) ? (alu_data_i2 << shamt) :
                         (alu_control == 4'b1000) ? (alu_data_i2 >> shamt) :
                         32'd0;
+
+    assign zero = alu_data_i1 == alu_data_i2;
 
 endmodule

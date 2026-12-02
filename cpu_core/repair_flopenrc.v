@@ -1,38 +1,38 @@
+`timescale 1ns/1ps
 module repair_flopenrc (
     input  wire         clk,
     input  wire         rst,
-    input  wire         cpu_en,
     input  wire         en,
     input  wire         clear,
 
     input  wire         bus_wait,
-    input  wire         forwardAE,
-    input  wire         forwardBE,
-    input  wire [31:0]  RF_data_o1_mux4D,
-    input  wire [31:0]  RF_data_o2_mux4D,
-    input  wire [31:0]  RF_data_iDM,
+    input  wire [1:0]   forwardAE,
+    input  wire [1:0]   forwardBE,
+    input  wire [31:0]  RF_data_o1D,
+    input  wire [31:0]  RF_data_o2D,
+    input  wire [31:0]  RF_data_iW,
 
-    output reg  [31:0]  RF_data_o1_mux4E,
-    output reg  [31:0]  RF_data_o2_mux4E
+    output reg  [31:0]  RF_data_o1E,
+    output reg  [31:0]  RF_data_o2E
 );
 
     always @(posedge clk or negedge rst) begin
         if (!rst) begin
-            RF_data_o1_mux4E <= 32'b0;
-            RF_data_o2_mux4E <= 32'b0;
-        end else if (cpu_en) begin
+            RF_data_o1E <= 32'b0;
+            RF_data_o2E <= 32'b0;
+        end else begin
             if (clear) begin
-                RF_data_o1_mux4E <= 32'b0;
-                RF_data_o2_mux4E <= 32'b0;
+                RF_data_o1E <= 32'b0;
+                RF_data_o2E <= 32'b0;
             end else if (en) begin
-                RF_data_o1_mux4E <= RF_data_o1_mux4D;
-                RF_data_o2_mux4E <= RF_data_o2_mux4D;
+                RF_data_o1E <= RF_data_o1D;
+                RF_data_o2E <= RF_data_o2D;
             end else if (bus_wait) begin
-                if (forwardAE) begin
-                    RF_data_o1_mux4E <= RF_data_iDM;
+                if (forwardAE == 2'b10) begin
+                    RF_data_o1E <= RF_data_iW;
                 end
-                if (forwardBE) begin
-                    RF_data_o2_mux4E <= RF_data_iDM;
+                if (forwardBE == 2'b10) begin
+                    RF_data_o2E <= RF_data_iW;
                 end
             end
         end   

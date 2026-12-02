@@ -31,10 +31,10 @@ module uart_rx(
         output reg       rx_valid
     );
 
-    // (* ASYNC_REG = "TRUE" *) reg  rx_ff1;
-    // (* ASYNC_REG = "TRUE" *) reg  rx_ff2;
-    reg  rx_ff1;
-    reg  rx_ff2;
+    (* ASYNC_REG = "TRUE" *) reg  rx_ff1;
+    (* ASYNC_REG = "TRUE" *) reg  rx_ff2;
+    // reg  rx_ff1;
+    // reg  rx_ff2;
     
 
     always @(posedge clk or negedge rst) begin
@@ -47,9 +47,9 @@ module uart_rx(
         end
     end
 
-    localparam T_LAST = 15;
-    localparam DATA_WIDTH_LAST = 7;
-    localparam HALF_T_LAST = 7;
+    localparam T_LAST = 4'd15;
+    localparam DATA_WIDTH_LAST = 3'd7;
+    localparam HALF_T_LAST = 4'd7;
     localparam IDLE = 2'b00;
     localparam START = 2'b01;
     localparam DATA = 2'b10;

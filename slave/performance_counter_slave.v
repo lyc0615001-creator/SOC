@@ -65,6 +65,11 @@ module performance_counter_slave(
     assign perf_clear   = mmio_write && perf_addr == CTRL && perf_wdata[1];
     assign wr_ctrl      = mmio_write && perf_addr == CTRL;
 
+    // 定义业务变量
+    reg [31:0] cycle_count;
+    reg [31:0] instret_count;
+    reg [31:0] stall_count;
+
     
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -99,11 +104,6 @@ module performance_counter_slave(
         end
     end
 
-
-    // 定义业务变量
-    reg [31:0] cycle_count;
-    reg [31:0] instret_count;
-    reg [31:0] stall_count;
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin

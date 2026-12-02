@@ -25,7 +25,6 @@ module tile_loader(
     input  wire       rst_n,
 
     input  wire       start,
-    output wire       busy,
     output wire       done,
 
     input  wire       tile_m,
@@ -62,7 +61,6 @@ module tile_loader(
     reg tile_k_reg;
 
     // 定义状态
-    assign busy = state == LOAD;
     assign done = state == DONE;
 
     assign gmem_a_rd_addr = {tile_m_reg, load_cnt[3:2], tile_k_reg, load_cnt[1:0]};
