@@ -83,7 +83,7 @@ module soc(
 
     clk_rst_manage u_clk_rst_manage(
         .clk(clk),
-        .rst(rst_n),
+        .rst_n(rst_n),
 
         .clk_cpu_50(clk_cpu_50),
         .clk_mig_160(clk_mig_160),
