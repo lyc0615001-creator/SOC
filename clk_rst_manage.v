@@ -22,7 +22,7 @@
 
 module clk_rst_manage(
         input              clk,
-        input              rst,
+        input              rst_n,
 
         output             clk_cpu_50,
 
@@ -37,11 +37,7 @@ module clk_rst_manage(
 
     wire clk_locked;
 
-    assign mig_rst_n = rst && clk_locked;
-
-    wire cpu_reset_src_n;
-
-    assign cpu_reset_src_n  = rst && clk_locked;
+    assign mig_rst_n = rst_n && clk_locked;
 
     clk_wiz_ddr u_clk_wiz_ddr (
         .clk_out1 (clk_cpu_50),
@@ -56,7 +52,8 @@ module clk_rst_manage(
 
     cpu_system_rst u_cpu_system_rst(
         .clk_cpu_50(clk_cpu_50),
-        .rst_n(cpu_reset_src_n),
+        .rst_n(rst_n),
+        .locked(clk_locked),
         .cpu_rst_n(cpu_rst_n)
     );
 

@@ -41,8 +41,10 @@ module pe(
 );
 
     wire signed [15:0] product;
+    wire signed [31:0] product_ext;
 
     assign product = act_in * weight_in;
+    assign product_ext = {{16{product[15]}}, product};
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -70,7 +72,7 @@ module pe(
                 end
 
                 if (act_valid_in && weight_valid_in) begin
-                    psum_out <= psum_out + product;
+                    psum_out <= psum_out + product_ext;
                 end
             end
         end
